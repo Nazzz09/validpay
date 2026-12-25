@@ -50,7 +50,7 @@ Test/build summary:
 
 ## Phase 3 — Gemini Vision API
 - [ ] BLOCKED Live extraction (valid screenshot → structured JSON, <10s) —
-      needs a real `GEMINI_API_KEY`. Implemented: `gemini-2.5-flash`,
+      needs a real `GEMINI_API_KEY`. Implemented: `gemini-3.5-flash-lite`,
       `responseMimeType: application/json` + responseSchema, anomaly prompt
       (edited fonts, misalignment, app-name spelling, timestamp, UTR format)
 - [x] PASS JSON parsing unit-tested: clean JSON, ```json fence stripping,

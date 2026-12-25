@@ -12,7 +12,7 @@ AI fraud-prevention agent for small Indian retailers (kirana, mobile, tea-stall 
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind CSS + Supabase/PostgreSQL (RLS) + Gemini Vision (`gemini-2.5-flash`) + Upstash rate limiting + Vercel.
+Next.js (App Router) + TypeScript + Tailwind CSS + Supabase/PostgreSQL (RLS) + Gemini Vision (`gemini-3.5-flash-lite`) + Upstash rate limiting + Vercel.
 
 Security built in: application-layer AES-256-GCM encryption of amount/UTR/receiver, SHA-256 UTR dedup hash, redacted extraction storage (no plaintext UTR in DB), RLS per shop, auth-derived shop identity (client `shopId` never trusted), IP + shop rate limits before the paid AI call, server-side image size/MIME re-validation, CSRF Origin check, no stack traces to users.
 

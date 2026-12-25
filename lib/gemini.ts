@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ExtractedPayment } from "./verdict";
 import type { ImageMime } from "./image";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const extractedSchema = z.object({
   amount: z.number(),
