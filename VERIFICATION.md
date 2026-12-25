@@ -127,3 +127,15 @@ Test/build summary:
 - [ ] BLOCKED Push to GitHub — no repo/remote provided by user
 - [ ] BLOCKED Vercel import + env vars + production tests — needs user's
       Vercel account and real Supabase/Gemini/Upstash keys. Exact steps: README §6
+
+---
+
+## Landing + UI Upgrade (25 Dec 2026)
+- Landing `/` for logged-out, check app for logged-in, `/login` intact;
+  translate=no/notranslate kept.
+- 100-tile wall from 12 Pexels photos (Pexels License, CREDITS.md);
+  each CDN URL verified HTTP 200 image/jpeg before shipping.
+- Dashboard/ledger read via RLS session client; amounts decrypted
+  server-side only, UTR masked; CSV export contains masked UTR only.
+- Demo samples are canvas-generated synthetic images (no binary fixtures).
+- npm test / typecheck / build re-run after upgrade (see commit).

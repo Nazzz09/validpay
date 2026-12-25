@@ -1,0 +1,288 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { WALL_PHOTOS, photoUrl } from "@/lib/photos";
+
+/* ---------- scroll reveal ---------- */
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-visible")),
+      { threshold: 0.15 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+/* ---------- count-up ---------- */
+function CountUp({ end, decimals = 0, prefix = "", suffix = "" }: { end: number; decimals?: number; prefix?: string; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / 1600);
+        setVal(end * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [end]);
+  return (
+    <span ref={ref}>
+      {prefix}
+      {val.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+      {suffix}
+    </span>
+  );
+}
+
+/* ---------- marquee strip ---------- */
+function Marquee({ items, dark = true }: { items: string[]; dark?: boolean }) {
+  const row = [...items, ...items, ...items, ...items];
+  return (
+    <div className={`overflow-hidden py-3 ${dark ? "bg-[#111110] text-[#f4f1ea]" : "bg-[#ff7a1a] text-[#111110]"}`} aria-hidden="true">
+      <div className="marquee-track">
+        {[0, 1].map((half) => (
+          <div key={half} className="flex shrink-0">
+            {row.map((t, i) => (
+              <span key={`${half}-${i}`} className="display-font whitespace-nowrap px-4 text-xl font-black uppercase sm:text-2xl">
+                {t} <span className="text-[#ff7a1a]">✕</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 100-tile transaction wall ---------- */
+const AMOUNTS = [120, 250, 499, 500, 750, 999, 1250, 2000, 349, 80, 1500, 640];
+const VERDICTS = [
+  { label: "● सत्यापित", cls: "bg-green-600" },
+  { label: "● सत्यापित", cls: "bg-green-600" },
+  { label: "● सत्यापित", cls: "bg-green-600" },
+  { label: "● जांचें", cls: "bg-amber-500" },
+  { label: "● उच्च जोखिम", cls: "bg-red-600" },
+];
+const SHOPS = ["Kirana Store", "Mobile Shop", "Tea Stall", "Medical Store", "General Store", "Electronics", "Bakery", "Stationery"];
+
+function Tile({ i }: { i: number }) {
+  const photo = WALL_PHOTOS[i % WALL_PHOTOS.length];
+  const verdict = VERDICTS[i % VERDICTS.length];
+  const amount = AMOUNTS[(i * 7) % AMOUNTS.length];
+  const shop = SHOPS[(i * 3) % SHOPS.length];
+  const crop = ["object-center", "object-top", "object-bottom", "object-left", "object-right"][i % 5];
+  return (
+    <figure className="relative h-36 w-52 shrink-0 overflow-hidden bg-[#111110] sm:h-44 sm:w-64">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={photoUrl(photo.id, 500)}
+        alt={photo.alt}
+        loading="lazy"
+        className={`h-full w-full object-cover opacity-90 ${crop}`}
+        style={{ filter: i % 4 === 0 ? "saturate(1.25)" : i % 4 === 2 ? "contrast(1.12)" : undefined }}
+      />
+      <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/80 to-transparent p-2 pt-6 text-white">
+        <span className="text-[11px] font-semibold leading-tight">
+          ₹{amount.toLocaleString("en-IN")}
+          <span className="block font-normal opacity-80">{shop} · #{String(i + 1).padStart(3, "0")}</span>
+        </span>
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${verdict.cls}`}>{verdict.label}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function PhotoWall() {
+  const rows = [0, 1, 2, 3];
+  return (
+    <div className="marquee-pause space-y-2 overflow-hidden" aria-label="100 transactions happening — illustrative photo wall">
+      {rows.map((r) => {
+        const tiles = Array.from({ length: 25 }, (_, k) => r * 25 + k);
+        return (
+          <div key={r} className="overflow-hidden">
+            <div className={`marquee-track slow gap-2 pr-2 ${r % 2 ? "reverse" : ""}`} style={{ animationDuration: `${70 + r * 12}s` }}>
+              {[0, 1].map((half) => (
+                <div key={half} className="flex shrink-0 gap-2" aria-hidden={half === 1}>
+                  {tiles.map((i) => <Tile key={`${half}-${i}`} i={i} />)}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- landing ---------- */
+export default function Landing() {
+  useReveal();
+  const heroLines = ["PAYMENT", "VALID HAI,", "YA SIRF PHOTO HAI?"];
+  return (
+    <div className="bg-[#f4f1ea] text-[#111110]">
+      {/* header */}
+      <header className="flex items-center justify-between px-4 py-4 sm:px-8">
+        <span className="display-font text-2xl font-black uppercase">ValidPay<sup className="text-sm">®</sup></span>
+        <nav className="flex items-center gap-3 text-sm font-semibold sm:gap-6">
+          <a href="#problem" className="hidden hover:text-[#ff7a1a] sm:inline">(Problem)</a>
+          <a href="#how" className="hidden hover:text-[#ff7a1a] sm:inline">(How it works)</a>
+          <a href="#demo" className="hidden hover:text-[#ff7a1a] sm:inline">(Demo)</a>
+          <Link href="/login" className="btn-fill border-2 border-[#111110] px-4 py-1.5 font-bold">
+            Login <span className="arrow">→</span>
+          </Link>
+        </nav>
+      </header>
+
+      {/* hero */}
+      <section className="px-4 pb-10 pt-4 sm:px-8 sm:pt-10">
+        <p className="mb-4 text-sm font-semibold uppercase tracking-widest">(AI Fraud-Prevention Agent™ — For Small Indian Retailers)</p>
+        <h1 className="display-font font-black uppercase leading-[0.92]">
+          {heroLines.map((line, i) => (
+            <span key={line} className="mask-line text-[15vw] sm:text-[11vw] lg:text-[9.5rem]">
+              <span style={{ animationDelay: `${i * 0.15}s` }}>
+                {i === 2 ? <>YA SIRF <span className="text-[#ff7a1a]">PHOTO</span> HAI?</> : line}
+              </span>
+            </span>
+          ))}
+        </h1>
+        <div className="mt-8 flex flex-wrap items-center gap-6">
+          <Link href="/login" className="btn-fill bg-[#111110] px-8 py-4 text-lg font-extrabold text-[#f4f1ea]">
+            Screenshot Check Karo <span className="arrow">→</span>
+          </Link>
+          <p className="max-w-md text-base font-medium">
+            Kirana, mobile aur tea-stall shops ke liye — fake UPI &ldquo;Payment Successful&rdquo;
+            screenshot ko seconds mein pakdo, samaan dene se pehle.
+          </p>
+        </div>
+      </section>
+
+      <Marquee items={["Fake Screenshot", "Duplicate UTR", "Edited UI", "Wrong Amount", "Spelling Glitch"]} />
+
+      {/* 100 transactions wall */}
+      <section className="py-14">
+        <div className="reveal px-4 sm:px-8">
+          <p className="text-sm font-semibold uppercase tracking-widest">(Live Counter — Har Second)</p>
+          <h2 className="display-font mt-2 text-5xl font-black uppercase leading-none sm:text-7xl">
+            100 Transactions.<br />Har Ek Check Hota Hai.
+          </h2>
+          <p className="mt-3 max-w-xl font-medium">
+            Har counter par, har payment par — ValidPay amount, UTR, spelling aur duplicate
+            check karke Hindi verdict deta hai. Neeche ki wall illustrative hai.
+          </p>
+        </div>
+        <div className="reveal mt-8">
+          <PhotoWall />
+        </div>
+        <p className="px-4 pt-3 text-xs opacity-60 sm:px-8">
+          Photos: Pexels photographers (Pexels License) — full credits in repo CREDITS.md. Tile amounts/verdicts illustrative hain.
+        </p>
+      </section>
+
+      {/* problem */}
+      <section id="problem" className="border-t-2 border-[#111110] px-4 py-14 sm:px-8">
+        <p className="reveal text-sm font-semibold uppercase tracking-widest">(01 — The Problem)</p>
+        <h2 className="reveal display-font mt-3 max-w-5xl text-4xl font-black uppercase leading-[1.02] sm:text-6xl">
+          Customer screenshot dikhata hai. Samaan leke chala jata hai. Paisa aata hi nahi.
+        </h2>
+        <div className="mt-12 grid gap-10 sm:grid-cols-3">
+          {[
+            { node: <CountUp end={76000} prefix="₹" />, label: "Bengaluru mobile shop — 2 phones, ek fake screenshot (Feb 2026)" },
+            { node: <CountUp end={16000} prefix="₹" />, label: "Kerala jewellery showroom — fake UPI success screen (Sep 2026)" },
+            { node: <><CountUp end={19.45} decimals={2} /> lakh</>, label: "Overall UPI fraud cases, ₹1,701 crore lost (Apr–Nov 2026)" },
+          ].map((s, i) => (
+            <div key={i} className="reveal border-t border-[#111110] pt-4">
+              <div className="display-font text-5xl font-black sm:text-6xl">{s.node}</div>
+              <p className="mt-2 font-medium">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Marquee dark={false} items={["Amount Match", "UTR Check", "Duplicate Detection", "Hindi Verdict", "Hisaab Ledger"]} />
+
+      {/* how it works */}
+      <section id="how" className="px-4 py-14 sm:px-8">
+        <p className="reveal text-sm font-semibold uppercase tracking-widest">(02 — How It Works)</p>
+        <div className="mt-8">
+          {[
+            ["01", "Amount Daalo", "Shopkeeper expected amount type karta hai — jaise ₹500."],
+            ["02", "Screenshot Upload Karo", "Customer ke payment screen ki photo — ek button, bas."],
+            ["03", "AI Check Karta Hai", "Gemini Vision amount, receiver, time, UTR padhta hai; system duplicate UTR, spelling aur edited-UI anomalies pakadta hai."],
+            ["04", "Hindi Verdict, Seconds Mein", "Green सत्यापित → hisaab ledger. Red उच्च जोखिम → evidence packet + 1930 complaint draft."],
+          ].map(([num, title, desc]) => (
+            <div key={num} className="how-row reveal flex flex-col gap-1 border-t border-[#111110] py-6 sm:flex-row sm:items-baseline sm:gap-8">
+              <span className="how-num display-font text-2xl font-black">{num}</span>
+              <h3 className="display-font text-3xl font-black uppercase sm:w-1/3 sm:text-4xl">{title}</h3>
+              <p className="max-w-xl font-medium">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* verdict */}
+      <section className="border-t-2 border-[#111110] px-4 py-14 sm:px-8">
+        <p className="reveal text-sm font-semibold uppercase tracking-widest">(03 — Verdict System)</p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          {[
+            { cls: "bg-green-600 text-white", dot: "●", title: "सत्यापित", sub: "Verified — koi risk signal nahi. Hisaab ledger mein auto-entry." },
+            { cls: "bg-amber-400 text-[#111110]", dot: "●", title: "बैंक ऐप में जांचें", sub: "Check Bank App — kuch gadbad hai, pehle bank app mein credit dekho." },
+            { cls: "bg-red-600 text-white", dot: "●", title: "उच्च जोखिम", sub: "High Fake Risk — samaan mat do. Evidence packet + 1930 draft ready." },
+          ].map((v) => (
+            <div key={v.title} className={`verdict-block reveal p-6 ${v.cls}`}>
+              <div className="text-3xl">{v.dot}</div>
+              <h3 className="display-font mt-6 text-4xl font-black">{v.title}</h3>
+              <p className="mt-2 font-medium">{v.sub}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* demo */}
+      <section id="demo" className="border-t-2 border-[#111110] px-4 py-14 sm:px-8">
+        <p className="reveal text-sm font-semibold uppercase tracking-widest">(04 — Live Demo)</p>
+        <h2 className="reveal display-font mt-3 text-5xl font-black uppercase leading-none sm:text-7xl">
+          Judge Demo —<br />15 Seconds.
+        </h2>
+        <p className="reveal mt-4 max-w-xl font-medium">
+          Login karke ek-tap sample screenshots try karo — genuine, fake amount, fake UI.
+          Koi file dhundhne ki zaroorat nahi.
+        </p>
+        <div className="reveal mt-8 flex flex-wrap gap-3">
+          {["Genuine Sample ₹500", "Fake Amount Sample", "Fake UI Sample"].map((label) => (
+            <Link key={label} href="/login" className="btn-fill border-2 border-[#111110] px-6 py-3 font-extrabold">
+              {label} <span className="arrow">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* footer */}
+      <footer className="border-t-2 border-[#111110] px-4 pb-8 pt-10 sm:px-8">
+        <div className="display-font text-[18vw] font-black uppercase leading-none lg:text-[13rem]">
+          ValidPay<sup className="text-[4vw] lg:text-5xl">®</sup>
+        </div>
+        <div className="mt-6 flex flex-wrap justify-between gap-4 border-t border-[#111110] pt-4 text-sm font-medium">
+          <span>Team CODE &amp; CO. — Craftathon</span>
+          <span>© 2026 ValidPay™</span>
+        </div>
+        <p className="mt-3 text-sm opacity-70">
+          Screenshot akela bank credit साबित नहीं करता — Yellow/Red पर हमेशा bank app में जांचें।
+        </p>
+      </footer>
+    </div>
+  );
+}

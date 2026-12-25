@@ -48,12 +48,13 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-extrabold text-[#2e1065]">
+    <div className="mx-auto w-full max-w-sm space-y-4 px-4 py-10">
+      <p className="text-sm font-semibold uppercase tracking-widest">(ValidPay® — Shop Access)</p>
+      <h1 className="display-font text-5xl font-black uppercase leading-none">
         {mode === "login" ? "दुकान Login" : "नई दुकान Signup"}
       </h1>
       {setupNeeded && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="border-2 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Setup अधूरा है: Supabase env vars configure करें (README देखें)।
         </div>
       )}
@@ -64,7 +65,7 @@ function LoginForm() {
             value={shopName}
             onChange={(e) => setShopName(e.target.value)}
             placeholder="जैसे Sharma Kirana Store"
-            className="mt-1 w-full rounded-xl border-2 border-[#4b1d8f]/30 bg-white px-4 py-3 outline-none focus:border-[#4b1d8f]"
+            className="mt-1 w-full border-2 border-[#111110] bg-white px-4 py-3 outline-none focus:border-[#ff7a1a]"
           />
         </label>
       )}
@@ -74,7 +75,7 @@ function LoginForm() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-1 w-full rounded-xl border-2 border-[#4b1d8f]/30 bg-white px-4 py-3 outline-none focus:border-[#4b1d8f]"
+          className="mt-1 w-full border-2 border-[#111110] bg-white px-4 py-3 outline-none focus:border-[#ff7a1a]"
         />
       </label>
       <label className="block">
@@ -83,26 +84,26 @@ function LoginForm() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 w-full rounded-xl border-2 border-[#4b1d8f]/30 bg-white px-4 py-3 outline-none focus:border-[#4b1d8f]"
+          className="mt-1 w-full border-2 border-[#111110] bg-white px-4 py-3 outline-none focus:border-[#ff7a1a]"
         />
       </label>
       <button
         type="button"
         onClick={onSubmit}
         disabled={loading}
-        className="w-full rounded-xl bg-[#ff7a1a] px-4 py-3.5 text-lg font-extrabold text-white disabled:opacity-60"
+        className="btn-fill w-full bg-[#111110] px-4 py-3.5 text-lg font-extrabold text-[#f4f1ea] disabled:opacity-60"
       >
         {loading ? "रुकें…" : mode === "login" ? "Login करें" : "Signup करें"}
       </button>
       {message && (
-        <div role="alert" className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm">
+        <div role="alert" className="border-2 border-[#111110] bg-white px-4 py-3 text-sm">
           {message}
         </div>
       )}
       <button
         type="button"
         onClick={() => setMode(mode === "login" ? "signup" : "login")}
-        className="w-full text-sm font-semibold text-[#4b1d8f] underline"
+        className="w-full text-sm font-bold underline underline-offset-4"
       >
         {mode === "login" ? "नई दुकान? Signup करें" : "पहले से account है? Login करें"}
       </button>
@@ -112,8 +113,19 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
+    <div className="flex min-h-screen flex-col bg-[#f4f1ea] text-[#111110]">
+      <header className="flex items-center justify-between border-b-2 border-[#111110] px-4 py-3 sm:px-8">
+        <a href="/" className="display-font text-2xl font-black uppercase">ValidPay<sup className="text-xs">®</sup></a>
+        <span className="text-sm font-semibold">(Payment valid hai, ya sirf photo hai?)</span>
+      </header>
+      <main className="flex flex-1 items-start justify-center">
+        <Suspense>
+          <LoginForm />
+        </Suspense>
+      </main>
+      <footer className="px-4 pb-6 text-center text-xs opacity-60">
+        Screenshot akela bank credit साबित नहीं करता — Yellow/Red पर हमेशा bank app में जांचें।
+      </footer>
+    </div>
   );
 }

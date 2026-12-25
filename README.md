@@ -89,3 +89,24 @@ tests/                    Vitest unit tests
 fixtures/                 Synthetic demo screenshots
 VERIFICATION.md           Phase-by-phase PASS/FAIL/BLOCKED evidence
 ```
+
+## Landing + UI upgrade (25 Dec 2026)
+
+- Public landing page at `/` for logged-out visitors (logged-in users go
+  straight to the check app; `/login` unchanged): cream/ink studio style,
+  giant masked-line hero "PAYMENT VALID HAI, YA SIRF PHOTO HAI?", marquee
+  strips, count-up problem stats, numbered How-it-works rows, verdict
+  colour blocks, judge demo section, giant ValidPay® footer.
+- 100-tile transaction photo wall: 4 marquee rows (opposite directions,
+  pause on hover, `prefers-reduced-motion` respected) built from 12 real
+  Pexels transaction/shop photos (Pexels License) with varied crops and
+  illustrative amount/verdict chips. Photos are served from the Pexels CDN
+  (repo pushes are text-only); credits in `CREDITS.md`, data in `lib/photos.ts`.
+- Dashboard (`/dashboard`): today's checks, Green/Yellow/Red mix, verified
+  total, fraud blocked, recent checks (RLS session client, masked UTR).
+- Hisaab: search, verdict filter chips, CSV export.
+- Check screen: drag-and-drop upload glow, checking step animation,
+  animated risk meter, one-tap code-generated demo samples
+  (genuine / fake amount / fake UI — synthetic, canvas-drawn).
+- PWA manifest + SVG icon (`public/manifest.webmanifest`, `public/icon.svg`).
+- Motion is CSS + IntersectionObserver only; no animation library.
