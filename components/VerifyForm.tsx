@@ -22,10 +22,10 @@ interface VerifyResponse {
   ledgerAdded: boolean;
 }
 
-const VERDICT_UI: Record<Verdict, { label: string; classes: string }> = {
-  green: { label: "✅ सत्यापित (Verified)", classes: "border-green-600 bg-green-50 text-green-900" },
-  yellow: { label: "⚠️ बैंक ऐप में जांचें (Check Bank App)", classes: "border-amber-500 bg-amber-50 text-amber-900" },
-  red: { label: "🚨 उच्च जोखिम (High Fake Risk)", classes: "border-red-600 bg-red-50 text-red-900" },
+const VERDICT_UI: Record<Verdict, { label: string; dot: string; classes: string }> = {
+  green: { label: "सत्यापित — Verified", dot: "text-green-600", classes: "border-green-600 bg-green-50 text-green-900" },
+  yellow: { label: "बैंक ऐप में जांचें — Check in Bank App", dot: "text-amber-500", classes: "border-amber-500 bg-amber-50 text-amber-900" },
+  red: { label: "उच्च जोखिम — High Fake Risk", dot: "text-red-600", classes: "border-red-600 bg-red-50 text-red-900" },
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -169,7 +169,7 @@ export default function VerifyForm({ shopName }: { shopName: string }) {
           onClick={() => fileInputRef.current?.click()}
           className="mt-1 flex w-full items-center justify-center rounded-xl border-2 border-dashed border-[#4b1d8f]/40 bg-white px-4 py-5 text-sm font-medium text-[#4b1d8f]"
         >
-          {file ? `📷 ${file.name}` : "📷 Screenshot चुनें / Camera से photo लें"}
+          {file ? `${file.name}` : "Screenshot चुनें / Camera से photo लें"}
         </button>
         {preview && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -198,14 +198,14 @@ export default function VerifyForm({ shopName }: { shopName: string }) {
 
       {result && (
         <section className={`rounded-2xl border-2 px-4 py-4 ${VERDICT_UI[result.verdict].classes}`}>
-          <h2 className="text-xl font-extrabold">{VERDICT_UI[result.verdict].label}</h2>
+          <h2 className="text-xl font-extrabold"><span aria-hidden="true" className={VERDICT_UI[result.verdict].dot}>●</span> {VERDICT_UI[result.verdict].label}</h2>
           <p className="mt-1 text-sm">Risk score: {result.riskScore}/100</p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
             {result.reasons.map((r) => (
               <li key={r.code}>{r.hi}</li>
             ))}
             {result.extracted.ui_anomalies.map((a) => (
-              <li key={a}>गड़बड़ी: {a}</li>
+              <li key={a}>Anomaly: {a}</li>
             ))}
           </ul>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -215,7 +215,7 @@ export default function VerifyForm({ shopName }: { shopName: string }) {
             <div>समय: {result.extracted.timestamp || "—"}</div>
           </dl>
           {result.ledgerAdded && (
-            <p className="mt-3 text-sm font-semibold">✅ Hisaab ledger में जोड़ दिया गया।</p>
+            <p className="mt-3 text-sm font-semibold">Hisaab ledger में जोड़ दिया गया।</p>
           )}
           {result.verdict === "red" && (
             <div className="mt-4 flex flex-col gap-2">
@@ -232,7 +232,7 @@ export default function VerifyForm({ shopName }: { shopName: string }) {
                 onClick={copyDraft}
                 className="rounded-lg border-2 border-red-700 bg-white px-4 py-2.5 font-bold text-red-700"
               >
-                {copied ? "✅ Copy हो गया" : "1930 Complaint Draft Copy करें"}
+                {copied ? "Copy हो गया" : "1930 Complaint Draft Copy करें"}
               </button>
             </div>
           )}

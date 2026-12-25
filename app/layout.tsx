@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  other: { google: "notranslate" },
   title: "ValidPay — Payment valid hai, ya sirf photo hai?",
   description:
     "AI fraud-prevention agent for small Indian retailers against fake UPI payment screenshots.",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi">
+    <html lang="hi" translate="no" className="notranslate">
       <body className="min-h-screen bg-[#f6f2fc] text-slate-900">
         <header className="bg-[#2e1065] text-white">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
