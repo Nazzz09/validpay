@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleGenerativeAI, SchemaType, type Schema } from "@google/generative-ai";
+import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { z } from "zod";
 import type { ExtractedPayment } from "./verdict";
 import type { ImageMime } from "./image";
@@ -17,19 +17,19 @@ const extractedSchema = z.object({
 });
 
 const responseSchema: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
-    amount: { type: SchemaType.NUMBER },
-    utr: { type: SchemaType.STRING },
-    receiver: { type: SchemaType.STRING },
-    timestamp: { type: SchemaType.STRING },
+    amount: { type: Type.NUMBER },
+    utr: { type: Type.STRING },
+    receiver: { type: Type.STRING },
+    timestamp: { type: Type.STRING },
     status: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       format: "enum",
       enum: ["success", "pending", "failed", "unknown"],
     },
-    ui_anomalies: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
-    confidence: { type: SchemaType.NUMBER },
+    ui_anomalies: { type: Type.ARRAY, items: { type: Type.STRING } },
+    confidence: { type: Type.NUMBER },
   },
   required: ["amount", "utr", "receiver", "timestamp", "status", "ui_anomalies", "confidence"],
 };
@@ -137,22 +137,25 @@ export async function extractPaymentFromScreenshot(
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured on the server");
   }
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({
-    model: GEMINI_MODEL,
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema,
-      temperature: 0,
-    },
-  });
+  // @google/genai (not the deprecated @google/generative-ai): the old SDK
+  // rejects new AQ.-prefix Gemini API keys with 401
+  // ACCESS_TOKEN_TYPE_UNSUPPORTED; this SDK accepts them.
+  const ai = new GoogleGenAI({ apiKey });
 
   const text = await withRetry(async () => {
-    const result = await model.generateContent([
-      EXTRACTION_PROMPT,
-      { inlineData: { data: imageBase64, mimeType: mime } },
-    ]);
-    return result.response.text();
+    const result = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [
+        EXTRACTION_PROMPT,
+        { inlineData: { data: imageBase64, mimeType: mime } },
+      ],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema,
+        temperature: 0,
+      },
+    });
+    return result.text ?? "";
   });
 
   return parseExtractionResponse(text);

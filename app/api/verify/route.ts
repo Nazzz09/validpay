@@ -145,7 +145,22 @@ export async function POST(request: NextRequest) {
         "Screenshot could not be read clearly. Please upload a sharper image or check your bank app.",
       );
     }
-    console.error("ValidPay extraction failed:", err instanceof Error ? err.name : "unknown");
+    // Log enough to diagnose (name/status/message) without leaking secrets:
+    // strip the API key and any long base64-looking blob (image data).
+    const errName = err instanceof Error ? err.name : "unknown";
+    const errStatus =
+      typeof err === "object" && err !== null && "status" in err
+        ? String((err as { status: unknown }).status)
+        : "n/a";
+    let errMessage = err instanceof Error ? err.message : String(err);
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (apiKey) errMessage = errMessage.split(apiKey).join("[redacted]");
+    errMessage = errMessage
+      .replace(/[A-Za-z0-9+/=_-]{40,}/g, "[redacted]")
+      .slice(0, 200);
+    console.error(
+      `ValidPay extraction failed: name=${errName} status=${errStatus} message=${errMessage}`,
+    );
     return jsonError(502, "extraction_failed", "Payment check service is busy. Please try again.");
   }
 
