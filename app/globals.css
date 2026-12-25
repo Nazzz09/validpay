@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-royal: #4b1d8f;
+  --color-royal-dark: #2e1065;
+  --color-vivid: #ff7a1a;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+}
