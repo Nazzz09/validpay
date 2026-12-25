@@ -21,7 +21,8 @@ export default function AppShell({
         <Link href="/" className="display-font text-2xl font-black uppercase">
           ValidPay<sup className="text-xs">®</sup>
         </Link>
-        {shopName && <span className="hidden text-sm font-semibold sm:inline">({shopName})</span>}
+        <span className="hidden text-sm font-bold uppercase tracking-widest md:inline">(CODE &amp; CO.)</span>
+        {shopName && <span className="hidden text-sm font-semibold lg:inline">({shopName})</span>}
         <nav className="hidden gap-6 text-sm font-bold sm:flex">
           {NAV.map((n) => (
             <Link

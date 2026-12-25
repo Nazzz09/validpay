@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { WALL_PHOTOS, photoUrl } from "@/lib/photos";
+import { WALL_PHOTOS, HERO_PHOTOS, photoUrl } from "@/lib/photos";
 
 /* ---------- scroll reveal ---------- */
 function useReveal() {
   useEffect(() => {
-    const els = document.querySelectorAll(".reveal");
+    const els = document.querySelectorAll(".reveal, .photo-mask");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-visible")),
       { threshold: 0.15 },
@@ -128,6 +128,95 @@ function PhotoWall() {
   );
 }
 
+
+/* ---------- hero photo slideshow: 10 photos, one by one ---------- */
+const VERDICT_CHIP = {
+  green: { label: "● सत्यापित", cls: "bg-green-600" },
+  yellow: { label: "● जांचें", cls: "bg-amber-500" },
+  red: { label: "● उच्च जोखिम", cls: "bg-red-600" },
+} as const;
+
+function HeroSlideshow() {
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % HERO_PHOTOS.length), 4000);
+    return () => clearInterval(t);
+  }, [paused]);
+  const photo = HERO_PHOTOS[idx];
+  const chip = VERDICT_CHIP[photo.verdict];
+  return (
+    <figure
+      className="relative aspect-[4/5] w-full overflow-hidden bg-[#111110] sm:aspect-[3/4] lg:aspect-auto lg:h-full lg:min-h-[560px]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onClick={() => setIdx((i) => (i + 1) % HERO_PHOTOS.length)}
+      aria-label="Indian shop transaction photos, cycling one by one. Tap for next photo."
+    >
+      {HERO_PHOTOS.map((ph, i) => (
+        <div key={ph.id} className={`hero-photo absolute inset-0 ${i === idx ? "is-active" : ""}`} aria-hidden={i !== idx}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photoUrl(ph.id, 1000)} alt={ph.alt} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full object-cover" />
+        </div>
+      ))}
+      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4 text-white">
+        <span className="bg-[#111110]/80 px-3 py-1 text-xs font-bold uppercase tracking-widest">(Live Counter)</span>
+        <span className="display-font bg-[#ff7a1a] px-3 py-1 text-lg font-black text-[#111110]">
+          {String(idx + 1).padStart(2, "0")}/{String(HERO_PHOTOS.length).padStart(2, "0")}
+        </span>
+      </div>
+      <figcaption key={photo.id} className="caption-in absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-14 text-white">
+        <div className="flex items-end justify-between gap-3">
+          <span>
+            <span className="display-font block text-4xl font-black leading-none">₹{photo.amount.toLocaleString("en-IN")}</span>
+            <span className="mt-1 block text-sm font-semibold opacity-90">{photo.shop}</span>
+          </span>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${chip.cls}`}>{chip.label}</span>
+        </div>
+        <div className="mt-3 h-1 w-full bg-white/30">
+          {!paused && <div key={idx} className="progress-fill h-full bg-[#ff7a1a]" />}
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ---------- large scroll photo card: mask reveal + parallax ---------- */
+function ScrollPhoto({ photoIndex, label, title, desc, flip = false }: { photoIndex: number; label: string; title: string; desc: string; flip?: boolean }) {
+  const photo = WALL_PHOTOS[photoIndex % WALL_PHOTOS.length];
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        el.style.setProperty("--py", `${Math.max(-46, Math.min(46, p * -64))}px`);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div className={`grid items-center gap-6 sm:grid-cols-2 sm:gap-10 ${flip ? "sm:[direction:rtl]" : ""}`}>
+      <div ref={ref} className="photo-mask relative aspect-[4/3] overflow-hidden bg-[#111110] [direction:ltr]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photoUrl(photo.id, 1100)} alt={photo.alt} loading="lazy" className="parallax-img h-full w-full object-cover" />
+        <span className="absolute left-4 top-4 bg-[#f4f1ea] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#111110]">{label}</span>
+      </div>
+      <div className="[direction:ltr]">
+        <h3 className="reveal display-font text-4xl font-black uppercase leading-[1.02] sm:text-5xl">{title}</h3>
+        <p className="reveal mt-3 max-w-md font-medium">{desc}</p>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- landing ---------- */
 export default function Landing() {
   useReveal();
@@ -137,6 +226,7 @@ export default function Landing() {
       {/* header */}
       <header className="flex items-center justify-between px-4 py-4 sm:px-8">
         <span className="display-font text-2xl font-black uppercase">ValidPay<sup className="text-sm">®</sup></span>
+        <span className="hidden text-sm font-bold uppercase tracking-widest md:inline">(CODE &amp; CO.)</span>
         <nav className="flex items-center gap-3 text-sm font-semibold sm:gap-6">
           <a href="#problem" className="hidden hover:text-[#ff7a1a] sm:inline">(Problem)</a>
           <a href="#how" className="hidden hover:text-[#ff7a1a] sm:inline">(How it works)</a>
@@ -148,8 +238,9 @@ export default function Landing() {
       </header>
 
       {/* hero */}
-      <section className="px-4 pb-10 pt-4 sm:px-8 sm:pt-10">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-widest">(AI Fraud-Prevention Agent™ — For Small Indian Retailers)</p>
+      <section className="grid gap-8 px-4 pb-10 pt-4 sm:px-8 sm:pt-10 lg:grid-cols-[1.35fr_1fr] lg:items-stretch">
+        <div>
+        <p className="mb-4 text-sm font-semibold uppercase tracking-widest">(CODE &amp; CO. — AI Fraud-Prevention Agent™ For Small Indian Retailers)</p>
         <h1 className="display-font font-black uppercase leading-[0.92]">
           {heroLines.map((line, i) => (
             <span key={line} className="mask-line text-[15vw] sm:text-[11vw] lg:text-[9.5rem]">
@@ -168,6 +259,8 @@ export default function Landing() {
             screenshot ko seconds mein pakdo, samaan dene se pehle.
           </p>
         </div>
+        </div>
+        <HeroSlideshow />
       </section>
 
       <Marquee items={["Fake Screenshot", "Duplicate UTR", "Edited UI", "Wrong Amount", "Spelling Glitch"]} />
@@ -210,6 +303,14 @@ export default function Landing() {
             </div>
           ))}
         </div>
+      </section>
+
+            {/* scroll photos — one by one */}
+      <section className="space-y-16 border-t-2 border-[#111110] px-4 py-14 sm:px-8">
+        <p className="reveal text-sm font-semibold uppercase tracking-widest">(Har Counter — Har Din)</p>
+        <ScrollPhoto photoIndex={2} label="(Kirana)" title="Counter busy hai. Screenshot fake hai." desc="Bheed mein shopkeeper bank app kholne ka time nahi nikaal pata — fraudster isi ka fayda uthata hai. ValidPay ek photo se verdict deta hai." />
+        <ScrollPhoto photoIndex={0} label="(QR Scan)" title="Photo ek. Check chaar." desc="Amount match, UTR format, duplicate UTR aur edited-UI spelling — chaaron check ek saath, seconds mein." flip />
+        <ScrollPhoto photoIndex={1} label="(Chai Stall)" title="₹40 ki chai ho ya ₹76,000 ka phone." desc="Chhoti dukaan, bada nuksaan — har payment par wahi suraksha, Hindi mein, bina extra staff ke." />
       </section>
 
       <Marquee dark={false} items={["Amount Match", "UTR Check", "Duplicate Detection", "Hindi Verdict", "Hisaab Ledger"]} />
@@ -276,9 +377,10 @@ export default function Landing() {
           ValidPay<sup className="text-[4vw] lg:text-5xl">®</sup>
         </div>
         <div className="mt-6 flex flex-wrap justify-between gap-4 border-t border-[#111110] pt-4 text-sm font-medium">
-          <span>Team CODE &amp; CO. — Craftathon</span>
+          <span>CODE &amp; CO.® — Craftathon Team</span>
           <span>© 2026 ValidPay™</span>
         </div>
+        <p className="mt-4 text-sm font-bold uppercase tracking-widest">(Built by CODE &amp; CO. — Craftathon)</p>
         <p className="mt-3 text-sm opacity-70">
           Screenshot akela bank credit साबित नहीं करता — Yellow/Red पर हमेशा bank app में जांचें।
         </p>

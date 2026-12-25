@@ -49,7 +49,7 @@ function LoginForm() {
 
   return (
     <div className="mx-auto w-full max-w-sm space-y-4 px-4 py-10">
-      <p className="text-sm font-semibold uppercase tracking-widest">(ValidPay® — Shop Access)</p>
+      <p className="text-sm font-semibold uppercase tracking-widest">(CODE & CO. — ValidPay® Shop Access)</p>
       <h1 className="display-font text-5xl font-black uppercase leading-none">
         {mode === "login" ? "दुकान Login" : "नई दुकान Signup"}
       </h1>

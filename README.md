@@ -1,6 +1,6 @@
 # ValidPay — Payment valid hai, ya sirf photo hai?
 
-AI fraud-prevention agent for small Indian retailers (kirana, mobile, tea-stall shops) who lose money to fake UPI "Payment Successful" screenshots at busy counters. Team CODE & CO. — Naitik Jaiswal (Captain), Depak Gupta, Anshu Yadav, Ayush Bajpai.
+AI fraud-prevention agent for small Indian retailers (kirana, mobile, tea-stall shops) who lose money to fake UPI "Payment Successful" screenshots at busy counters. Built by CODE & CO. for Craftathon.
 
 **Flow:** Shopkeeper enters expected amount → taps **Screenshot Check Karo** → uploads/photographs the customer's payment screen → Gemini Vision extracts amount, receiver, timestamp, UTR → deterministic rule checks (amount match, duplicate UTR, status, UI anomalies, confidence) → explainable Hindi verdict in seconds:
 

@@ -60,7 +60,30 @@ body {
 @keyframes pulse-dot { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
 .step-active { animation: pulse-dot 1s ease infinite; }
 
+/* hero photo slideshow: crossfade + Ken Burns */
+.hero-photo { opacity: 0; transition: opacity 1.1s ease; }
+.hero-photo.is-active { opacity: 1; }
+.hero-photo img { transform: scale(1.02); }
+.hero-photo.is-active img { animation: kenburns 4.6s ease-out both; }
+@keyframes kenburns {
+  from { transform: scale(1.14) translate(1.5%, -1%); }
+  to { transform: scale(1.02) translate(0, 0); }
+}
+@keyframes caption-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.caption-in { animation: caption-in .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes progress-fill { from { width: 0; } to { width: 100%; } }
+.progress-fill { animation: progress-fill 4s linear both; }
+
+/* scroll photo cards: mask reveal + parallax inner image */
+.photo-mask { clip-path: inset(0 0 100% 0); transition: clip-path 1.1s cubic-bezier(.22,1,.36,1); }
+.photo-mask.is-visible { clip-path: inset(0 0 0 0); }
+.parallax-img { transform: translateY(var(--py, 0px)) scale(1.18); will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-photo { transition: none; }
+  .hero-photo.is-active img, .caption-in, .progress-fill { animation: none !important; }
+  .photo-mask { clip-path: none; transition: none; }
+  .parallax-img { transform: none; }
   html { scroll-behavior: auto; }
   .mask-line > span, .marquee-track, .risk-fill, .verdict-in, .stagger-in, .step-active { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }

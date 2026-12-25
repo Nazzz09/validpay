@@ -139,3 +139,16 @@ Test/build summary:
   server-side only, UTR masked; CSV export contains masked UTR only.
 - Demo samples are canvas-generated synthetic images (no binary fixtures).
 - npm test / typecheck / build re-run after upgrade (see commit).
+
+## Photo Motion + CODE & CO. Branding (25 Dec 2026)
+- Personal name removed from UI/README; landing header/hero/footer,
+  app header and login read CODE & CO.
+- Hero panel cycles 10 licensed Indian shop/QR-payment photos one by
+  one (crossfade + Ken Burns, 01/10 counter, caption chip, progress
+  bar, hover-pause, tap-next, reduced-motion respected).
+- Scroll photo cards (kirana / QR scan / chai stall) with mask reveal
+  + rAF parallax; 100-tile wall refreshed from 14 Pexels photos.
+- User's watermarked Getty/agency reference photos NOT published;
+  closest licensed subjects used (CREDITS.md). Each new CDN URL
+  verified HTTP 200 image/jpeg.
+- npm test 30/30, typecheck PASS, build PASS after change.
