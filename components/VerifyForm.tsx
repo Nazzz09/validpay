@@ -73,7 +73,7 @@ function makeSample(kind: "genuine" | "fake-amount" | "fake-ui"): Promise<File> 
   });
 }
 
-export default function VerifyForm({ shopName }: { shopName: string }) {
+export default function VerifyForm() {
   const [amount, setAmount] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -197,7 +197,7 @@ export default function VerifyForm({ shopName }: { shopName: string }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-widest">(Check — {shopName})</p>
+        <p className="text-sm font-semibold uppercase tracking-widest">(Check — CODE &amp; CO.)</p>
         <h1 className="display-font mt-1 text-4xl font-black uppercase leading-[0.95] sm:text-5xl">
           Payment valid hai,<br />ya sirf photo hai?
         </h1>

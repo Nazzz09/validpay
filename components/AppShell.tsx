@@ -1,29 +1,27 @@
 import Link from "next/link";
 
 const NAV = [
-  { href: "/", label: "Check" },
+  { href: "/", label: "Home" },
+  { href: "/check", label: "Check" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/ledger", label: "Hisaab" },
 ];
 
 export default function AppShell({
   active,
-  shopName,
   children,
 }: {
   active: string;
-  shopName?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="min-h-screen bg-[#f4f1ea] text-[#111110]">
-      <header className="flex items-center justify-between border-b-2 border-[#111110] px-4 py-3 sm:px-8">
-        <Link href="/" className="display-font text-2xl font-black uppercase">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-2 border-[#111110] px-4 py-3 sm:px-8">
+        <Link href="/" className="display-font shrink-0 text-2xl font-black uppercase leading-none">
           ValidPay<sup className="text-xs">®</sup>
         </Link>
-        <span className="hidden text-sm font-bold uppercase tracking-widest md:inline">(CODE &amp; CO.)</span>
-        {shopName && <span className="hidden text-sm font-semibold lg:inline">({shopName})</span>}
-        <nav className="hidden gap-6 text-sm font-bold sm:flex">
+        <span className="hidden text-sm font-bold uppercase tracking-widest lg:inline">(CODE &amp; CO.)</span>
+        <nav className="hidden flex-wrap items-center gap-x-6 gap-y-1 text-sm font-bold sm:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -49,7 +47,7 @@ export default function AppShell({
           <Link
             key={n.href}
             href={n.href}
-            className={`flex-1 py-3.5 text-center text-sm font-extrabold ${active === n.href ? "bg-[#111110] text-[#f4f1ea]" : ""}`}
+            className={`flex-1 px-1 py-3.5 text-center text-[13px] font-extrabold ${active === n.href ? "bg-[#111110] text-[#f4f1ea]" : ""}`}
           >
             {n.label}
           </Link>

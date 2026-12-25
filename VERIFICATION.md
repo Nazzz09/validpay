@@ -152,3 +152,10 @@ Test/build summary:
   closest licensed subjects used (CREDITS.md). Each new CDN URL
   verified HTTP 200 image/jpeg.
 - npm test 30/30, typecheck PASS, build PASS after change.
+
+- Routing/branding fix (25 Dec 2026): `/` always landing; check app moved
+  to `/check` (auth redirect to `/login`); login success -> `/check`;
+  landing CTA/demo -> `/check`; DB shop name no longer rendered in
+  header/check/dashboard/ledger labels (CODE & CO. shown instead);
+  header wrap/spacing fixed. npm test 30/30, typecheck PASS, build PASS
+  (routes /, /check, /dashboard, /ledger, /login, /api/verify).

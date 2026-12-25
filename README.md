@@ -92,8 +92,8 @@ VERIFICATION.md           Phase-by-phase PASS/FAIL/BLOCKED evidence
 
 ## Landing + UI upgrade (25 Dec 2026)
 
-- Public landing page at `/` for logged-out visitors (logged-in users go
-  straight to the check app; `/login` unchanged): cream/ink studio style,
+- Public landing page at `/` for everyone, logged in or out; the check
+  app lives at `/check` (auth-protected, redirects to `/login`): cream/ink studio style,
   giant masked-line hero "PAYMENT VALID HAI, YA SIRF PHOTO HAI?", marquee
   strips, count-up problem stats, numbered How-it-works rows, verdict
   colour blocks, judge demo section, giant ValidPay® footer.

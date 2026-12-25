@@ -11,7 +11,7 @@ const BADGE: Record<string, string> = {
 };
 
 export default async function DashboardPage() {
-  const { shopName, entries } = await getShopTransactions(200);
+  const { entries } = await getShopTransactions(200);
 
   const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const isToday = (iso: string) =>
@@ -33,8 +33,8 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <AppShell active="/dashboard" shopName={shopName}>
-      <p className="text-sm font-semibold uppercase tracking-widest">(Dashboard — {shopName})</p>
+    <AppShell active="/dashboard">
+      <p className="text-sm font-semibold uppercase tracking-widest">(Dashboard — CODE &amp; CO.)</p>
       <h1 className="display-font mt-1 text-5xl font-black uppercase leading-none">Aaj Ka Hisaab</h1>
 
       <div className="mt-8 grid grid-cols-2 gap-3">
@@ -62,7 +62,7 @@ export default async function DashboardPage() {
       <h2 className="display-font mt-10 text-3xl font-black uppercase">Recent Checks</h2>
       {entries.length === 0 ? (
         <p className="mt-4 border border-[#111110] bg-white/60 px-4 py-6 text-center text-sm">
-          Abhi koi check nahi hai. <Link href="/" className="font-bold underline">Pehla screenshot check karein →</Link>
+          Abhi koi check nahi hai. <Link href="/check" className="font-bold underline">Pehla screenshot check karein →</Link>
         </p>
       ) : (
         <ul className="mt-4 space-y-2">

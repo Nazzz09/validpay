@@ -37,7 +37,7 @@ function LoginForm() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.push("/");
+        router.push("/check");
         router.refresh();
       }
     } catch {
@@ -114,9 +114,9 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#f4f1ea] text-[#111110]">
-      <header className="flex items-center justify-between border-b-2 border-[#111110] px-4 py-3 sm:px-8">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-2 border-[#111110] px-4 py-3 sm:px-8">
         <a href="/" className="display-font text-2xl font-black uppercase">ValidPay<sup className="text-xs">®</sup></a>
-        <span className="text-sm font-semibold">(Payment valid hai, ya sirf photo hai?)</span>
+        <span className="hidden text-sm font-semibold sm:inline">(Payment valid hai, ya sirf photo hai?)</span>
       </header>
       <main className="flex flex-1 items-start justify-center">
         <Suspense>

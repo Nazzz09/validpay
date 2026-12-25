@@ -224,7 +224,7 @@ export default function Landing() {
   return (
     <div className="bg-[#f4f1ea] text-[#111110]">
       {/* header */}
-      <header className="flex items-center justify-between px-4 py-4 sm:px-8">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 sm:px-8">
         <span className="display-font text-2xl font-black uppercase">ValidPay<sup className="text-sm">®</sup></span>
         <span className="hidden text-sm font-bold uppercase tracking-widest md:inline">(CODE &amp; CO.)</span>
         <nav className="flex items-center gap-3 text-sm font-semibold sm:gap-6">
@@ -251,7 +251,7 @@ export default function Landing() {
           ))}
         </h1>
         <div className="mt-8 flex flex-wrap items-center gap-6">
-          <Link href="/login" className="btn-fill bg-[#111110] px-8 py-4 text-lg font-extrabold text-[#f4f1ea]">
+          <Link href="/check" className="btn-fill bg-[#111110] px-8 py-4 text-lg font-extrabold text-[#f4f1ea]">
             Screenshot Check Karo <span className="arrow">→</span>
           </Link>
           <p className="max-w-md text-base font-medium">
@@ -364,7 +364,7 @@ export default function Landing() {
         </p>
         <div className="reveal mt-8 flex flex-wrap gap-3">
           {["Genuine Sample ₹500", "Fake Amount Sample", "Fake UI Sample"].map((label) => (
-            <Link key={label} href="/login" className="btn-fill border-2 border-[#111110] px-6 py-3 font-extrabold">
+            <Link key={label} href="/check" className="btn-fill border-2 border-[#111110] px-6 py-3 font-extrabold">
               {label} <span className="arrow">→</span>
             </Link>
           ))}
