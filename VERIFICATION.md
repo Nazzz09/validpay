@@ -159,3 +159,15 @@ Test/build summary:
   header/check/dashboard/ledger labels (CODE & CO. shown instead);
   header wrap/spacing fixed. npm test 30/30, typecheck PASS, build PASS
   (routes /, /check, /dashboard, /ledger, /login, /api/verify).
+
+## Counter features (26 Dec 2026)
+- Udhaar Khata / Daily Closing / Stock-Expiry alerts added (`/udhaar`, `/closing`, `/stock`).
+- Migration `20261226000000_validpay_counter.sql`: udhaar_customers, udhaar_entries,
+  stock_items, shop FK, RLS own-shop policies, indexes, Data API grants.
+- Pages degrade gracefully before migration runs ("Setup pending" notice via
+  missing-table detection); dashboard cards likewise.
+- Server actions: session-derived shop, zod validation, customer-ownership check,
+  phone normalised, never logged; no service-role in client path.
+- `npm test` 40/40 (10 new counter tests), typecheck PASS, build PASS
+  (routes `/`, `/check`, `/closing`, `/dashboard`, `/ledger`, `/login`, `/stock`, `/udhaar`).
+- Shelf-photo AI stock extraction skipped (manual add; avoids extra Gemini cost/latency).

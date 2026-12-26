@@ -110,3 +110,16 @@ VERIFICATION.md           Phase-by-phase PASS/FAIL/BLOCKED evidence
   (genuine / fake amount / fake UI — synthetic, canvas-drawn).
 - PWA manifest + SVG icon (`public/manifest.webmanifest`, `public/icon.svg`).
 - Motion is CSS + IntersectionObserver only; no animation library.
+
+## Counter features (26 Dec 2026)
+
+- **Udhaar Khata** (`/udhaar`): customers, udhaar/payment entries, FIFO balance + age,
+  total outstanding, search, one-tap WhatsApp reminder (wa.me, user sends manually).
+- **Daily Closing** (`/closing`): today's Green/Yellow/Red totals, udhaar given/collected,
+  cash drawer expected-vs-counted difference, copy/WhatsApp closing summary.
+- **Stock + Expiry alerts** (`/stock`): items with qty, low-stock threshold, expiry date;
+  urgency-sorted list, +/- qty, dashboard alert banner.
+
+**One-time DB setup:** run `supabase/migrations/20261226000000_validpay_counter.sql`
+in the Supabase SQL Editor. Until then these pages show a "Setup pending" notice
+instead of crashing; all other features keep working.

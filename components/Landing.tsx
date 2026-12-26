@@ -352,6 +352,27 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* counter agent */}
+      <section className="border-t-2 border-[#111110] px-4 py-14 sm:px-8">
+        <p className="reveal text-sm font-semibold uppercase tracking-widest">(Counter Agent — CODE &amp; CO.)</p>
+        <h2 className="reveal display-font mt-3 max-w-5xl text-4xl font-black uppercase leading-[1.02] sm:text-6xl">
+          Sirf screenshot nahi. Poora counter sambhalta hai.
+        </h2>
+        <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          {[
+            { href: "/udhaar", title: "Udhaar Khata", desc: "Bahi-khata phone me — baaki kitna, kitna purana, ek-tap WhatsApp reminder." },
+            { href: "/closing", title: "Daily Closing", desc: "Raat ko UPI + cash + udhaar tally. Farak turant dikhta hai, summary share ready." },
+            { href: "/stock", title: "Expiry Alert", desc: "Expiry paas ya stock kam — alert pehle, nuksaan kabhi nahi." },
+          ].map((f) => (
+            <Link key={f.href} href={f.href} className="verdict-block reveal border-2 border-[#111110] bg-white/60 p-6">
+              <h3 className="display-font text-3xl font-black uppercase">{f.title}</h3>
+              <p className="mt-2 font-medium">{f.desc}</p>
+              <span className="mt-4 inline-block font-extrabold">Kholo <span className="arrow">→</span></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* demo */}
       <section id="demo" className="border-t-2 border-[#111110] px-4 py-14 sm:px-8">
         <p className="reveal text-sm font-semibold uppercase tracking-widest">(04 — Live Demo)</p>

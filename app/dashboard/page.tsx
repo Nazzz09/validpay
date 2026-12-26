@@ -1,6 +1,13 @@
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { getShopTransactions } from "@/lib/transactions";
+import { getStockData, getUdhaarData, requireShop } from "@/lib/counter-server";
+import {
+  customerBalance,
+  stockAlertCounts,
+  todayIstYmd,
+  totalOutstanding,
+} from "@/lib/counter";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +18,13 @@ const BADGE: Record<string, string> = {
 };
 
 export default async function DashboardPage() {
-  const { entries } = await getShopTransactions(200);
+  const [{ entries }, ctx] = await Promise.all([getShopTransactions(200), requireShop()]);
+  const [udhaar, stock] = await Promise.all([getUdhaarData(ctx), getStockData(ctx)]);
+  const counterSetupPending = udhaar.setupPending || stock.setupPending;
+  const outstanding = totalOutstanding(
+    udhaar.customers.map((c) => customerBalance(c, udhaar.entries)),
+  );
+  const alerts = stockAlertCounts(stock.items, todayIstYmd());
 
   const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const isToday = (iso: string) =>
@@ -58,6 +71,32 @@ export default async function DashboardPage() {
           {" "}(aaj: {count(today, "green")}G / {count(today, "yellow")}Y / {count(today, "red")}R)
         </p>
       </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Link href="/udhaar" className="border-2 border-[#111110] bg-white/60 p-4 hover:bg-amber-50">
+          <div className="display-font text-4xl font-black">
+            {counterSetupPending ? "Setup" : `₹${outstanding.toLocaleString("en-IN")}`}
+          </div>
+          <div className="mt-1 text-sm font-semibold">Udhaar Baaki →</div>
+        </Link>
+        <Link href="/stock" className={`border-2 border-[#111110] p-4 hover:bg-amber-50 ${alerts.total > 0 ? "bg-red-100" : "bg-white/60"}`}>
+          <div className="display-font text-4xl font-black">
+            {counterSetupPending ? "Setup" : alerts.total}
+          </div>
+          <div className="mt-1 text-sm font-semibold">
+            Stock/Expiry Alert{alerts.total > 0 ? ` (${alerts.expired} expired · ${alerts.expiring} expiry · ${alerts.low} kam)` : ""} →
+          </div>
+        </Link>
+        <Link href="/closing" className="border-2 border-[#111110] bg-[#111110] p-4 text-[#f4f1ea] hover:bg-[#2a2a28]">
+          <div className="display-font text-4xl font-black">Closing</div>
+          <div className="mt-1 text-sm font-semibold">Din ka hisaab tally karo →</div>
+        </Link>
+      </div>
+      {counterSetupPending && (
+        <p className="mt-3 border border-[#111110] bg-amber-100 px-4 py-3 text-sm font-semibold">
+          Setup pending — Supabase me ek SQL chalana hai (Udhaar/Stock/Closing ke liye).
+        </p>
+      )}
 
       <h2 className="display-font mt-10 text-3xl font-black uppercase">Recent Checks</h2>
       {entries.length === 0 ? (
